@@ -198,7 +198,7 @@ const jaT=t=>{FIX.forEach(([a,b])=>t=t.replace(a,b));return t};
 const koT=t=>t.replace(/\(.*?\)/g,'').replace(/\s*\/\s*/g,', ').trim();
 function say(text,lang='ja'){return new Promise(res=>{if(!TS||!text)return res();
  const u=new SpeechSynthesisUtterance(lang==='ja'?jaT(text):koT(text));u.lang=lang==='ja'?'ja-JP':'ko-KR';
- const v=lang==='ja'?jaV:koV;if(v)u.voice=v;u.rate=lang==='ja'?S.rate:Math.min(1.15,S.rate+.15);
+ const v=lang==='ja'?jaV:koV;if(v)u.voice=v;u.rate=S.rate;
  let done=false;const to=setTimeout(()=>fin(),3000+text.length*420/u.rate);
  function fin(){if(done)return;done=true;clearTimeout(to);res()}
  u.onend=fin;u.onerror=fin;curU=u;TS.speak(u)})}
