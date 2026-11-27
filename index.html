@@ -174,7 +174,7 @@ nav.tabs button.on{color:var(--acc)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('nt.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nt.'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({rate:.9,rep:1,ko:true,ex:true,gap:1,voice:''},LS.get('set',{}));
+const S=Object.assign({rep:1,ko:true,ex:true,gap:1,voice:''},LS.get('set',{}));S.rate=1;
 const ST=Object.assign({tab:'kana',kmode:'basic',kshow:'both',wcat:0,tcat:0,qscope:'basic',qtype:'k2r'},LS.get('st',{}));
 const saveST=()=>LS.set('st',ST), saveS=()=>LS.set('set',S);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -368,7 +368,6 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.clos
 $('#setBtn').onclick=openSettings;
 function openSettings(){loadVoices();const opt=(k,arr,fmt)=>`<div class="mini" style="display:flex">${arr.map(v=>`<button style="flex:1" data-set="${k}" data-v="${v}" class="${S[k]==v?'on':''}">${fmt(v)}</button>`).join('')}</div>`;
  let h=`<button class="x" data-close>✕</button><h2 style="margin:4px 0 4px;font-size:18px">⚙️ 재생 설정</h2><div class="set">
- <h3>말하기 속도</h3>${opt('rate',[.6,.75,.9,1.05,1.2],v=>({.6:'아주느림',.75:'천천히',.9:'보통',1.05:'빠르게',1.2:'원어민'})[v])}
  <h3>항목마다 반복</h3>${opt('rep',[1,2,3],v=>v+'번')}
  <h3>항목 사이 쉬는 시간</h3>${opt('gap',[.5,1,2,3],v=>v+'초')}
  <h3>전체 재생에 포함</h3>
