@@ -140,16 +140,53 @@ nav.tabs button.on{color:var(--acc)}
 #player button{width:38px;height:38px;border-radius:11px;background:var(--pan2);font-size:15px}
 #player .prog{position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
 #player .prog i{display:block;height:100%;background:var(--acc2);width:0}
+/* 터치감: 누르는 순간 살짝 눌리고 밝아짐 */
+button{transition:transform .1s ease,filter .1s ease,background-color .2s;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button:active{transform:scale(.94);filter:brightness(1.35)}
+.kc:active,.go:active,.tile:active,.exrow:active{transform:scale(.95)}
+.card>.say:active,.ex .say:active,.reply .say:active,.chip:active{transform:scale(.97)}
+nav.tabs button:active{transform:none}
+nav.tabs button:active .i{transform:scale(.8)}
+nav.tabs button .i{transition:transform .12s}
+.tap{animation:tap .28s ease}
+@keyframes tap{40%{filter:brightness(1.6)}}
+/* 홈 */
+.hero{padding:4px 2px 12px}
+.hero .d{color:var(--sub);font-size:13px}
+.hero h2{margin:3px 0 0;font-size:21px;letter-spacing:-.3px}
+.hero h2 b{color:var(--acc)}
+.today{background:linear-gradient(135deg,rgba(255,125,156,.2),rgba(120,110,255,.13));border:1px solid rgba(255,125,156,.35);border-radius:18px;padding:14px 15px;margin-bottom:10px;position:relative}
+.today .top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.today .top span{flex:1;font-size:12.5px;color:var(--acc);font-weight:700}
+.today .top button{font-size:12.5px;color:var(--sub);padding:4px 8px;border-radius:8px;background:var(--pan)}
+.today .t1{margin-top:2px}
+.today .acts{display:flex;gap:8px;margin-top:10px}
+.today .acts button{flex:1;padding:10px;border-radius:12px;background:var(--pan2);font-size:14px;font-weight:700}
+.today .acts button.p{background:var(--acc2);color:#18210a}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 4px}
+.tile{border-radius:18px;padding:15px 6px 13px;background:var(--pan);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tile .ic{font-size:30px;line-height:1.2}
+.tile b{font-size:16px}.tile small{color:var(--sub);font-size:11.5px}
+.hsec h3{font-size:15px;margin:20px 2px 9px;display:flex;align-items:center;justify-content:space-between}
+.hsec h3 button{color:var(--acc);font-size:13px;font-weight:400;padding:4px 2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.go{display:flex;align-items:center;gap:10px;padding:12px 11px;border-radius:14px;background:var(--pan);border:1px solid var(--line);text-align:left;font-size:14px;min-width:0}
+.go .e{font-size:21px;flex:0 0 auto;min-width:28px;text-align:center}
+.go .e.jp{color:var(--acc);font-size:19px}
+.go div{min-width:0}
+.go small{display:block;color:var(--sub);font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go .cnt{margin-left:auto;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,107,107,.2);color:var(--bad);flex:0 0 auto}
 .toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#2b2f63;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
 <header>
- <h1>🗾 일본어 <b>회화</b></h1>
+ <h1 id="homeTitle" style="cursor:pointer">🗾 일본어 <b>회화</b></h1>
  <button class="hbtn" id="installBtn">앱 설치</button>
  <button class="hbtn" id="setBtn" aria-label="설정">⚙️</button>
 </header>
 <main>
+ <section class="pane" id="p-home"></section>
  <section class="pane" id="p-kana"></section>
  <section class="pane" id="p-word"></section>
  <section class="pane" id="p-talk"></section>
@@ -160,6 +197,7 @@ nav.tabs button.on{color:var(--acc)}
  <div class="prog"><i id="plProg"></i></div>
 </div>
 <nav class="tabs">
+ <button data-tab="home"><span class="i">🏠</span>홈</button>
  <button data-tab="kana"><span class="i jp">あ</span>가나</button>
  <button data-tab="word"><span class="i">📖</span>단어</button>
  <button data-tab="talk"><span class="i">💬</span>회화</button>
@@ -174,7 +212,7 @@ nav.tabs button.on{color:var(--acc)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('nt.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nt.'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({rep:1,ko:true,ex:true,gap:1,voice:''},LS.get('set',{}));S.rate=1;
+const S=Object.assign({rep:1,ko:true,ex:true,gap:1,voice:'',vib:true},LS.get('set',{}));S.rate=1;
 const ST=Object.assign({tab:'kana',kmode:'basic',kshow:'both',wcat:0,tcat:0,qscope:'basic',qtype:'k2r'},LS.get('st',{}));
 const saveST=()=>LS.set('st',ST), saveS=()=>LS.set('set',S);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -233,7 +271,44 @@ function addItem(steps,n,el,parts){const gap=S.gap*1000;for(let r=0;r<S.rep;r++)
 /* ---------- 탭 ---------- */
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{qStop();setTab(b.dataset.tab)});
 function setTab(t){ST.tab=t;saveST();document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
- document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));({kana:renderKana,word:renderWord,talk:renderTalk})[t]();scrollTo(0,0)}
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));({home:renderHome,kana:renderKana,word:renderWord,talk:renderTalk})[t]();scrollTo(0,0)}
+$('#homeTitle').onclick=()=>{qStop();setTab('home')};
+
+/* 터치감: 누를 때 짧은 진동 + 살짝 반짝 */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(S.vib&&navigator.vibrate)try{navigator.vibrate(12)}catch(x){}
+ b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap')},true);
+
+/* ---------- 홈 ---------- */
+const ALLT=[];TC.forEach((c,ci)=>c.items.forEach((t,i)=>{if(!c.pre)ALLT.push({...t,ci,i})}));
+const ALLW=[];WC.forEach((c,ci)=>c.items.forEach((w,i)=>ALLW.push({...w,ci,i})));
+const dayNo=Math.floor((Date.now()+9*3600e3)/864e5);
+let todayT=ALLT[dayNo%ALLT.length],todayW=ALLW[(dayNo*7)%ALLW.length];
+function renderHome(){const P=$('#p-home'),d=new Date(),wk='일월화수목금토'[d.getDay()],miss=Object.values(LS.get('miss',{})).filter(n=>n>0).length;
+ const hr=d.getHours(),hi=hr<11?['おはようございます','좋은 아침이에요']:hr<18?['こんにちは','안녕하세요']:['こんばんは','좋은 저녁이에요'];
+ const kmodes=[['basic','あ','기본 50음','글자·발음·예시 단어'],['daku','が','탁음·반탁음','が ざ だ ば ぱ'],['yoon','きゃ','요음','きゃ しゅ ちょ'],['gairai','ファ','외래어 조합','ファ ティ ウィ'],['confuse','シツ','헷갈리는 가타카나','구별하는 요령'],['quiz','？','가타카나 퀴즈',miss?'틀린 글자 '+miss+'개':'닮은 글자로 연습']];
+ let h=`<div class="hero"><div class="d">${d.getMonth()+1}월 ${d.getDate()}일(${wk})</div><h2><button class="jp" data-say="${hi[0]}" style="font-size:inherit">${hi[0]}</button> <span style="font-size:15px;color:var(--sub);font-weight:400">${hi[1]}</span></h2></div>`;
+ h+=`<div class="today" id="today"><div class="top"><span>💬 오늘의 한 마디 · ${esc(TC[todayT.ci].name)}</span><button id="hMoreT">다른 문장 ↻</button></div>
+  <div class="ko1" data-p="k" style="padding-right:0">${esc(todayT.k)}</div><button class="say jp t1" data-say="${esc(todayT.j)}" data-p="j">${esc(todayT.j)}</button><div class="read jp">${esc(todayT.r)}</div>
+  <div class="acts"><button class="p" id="hPlayT">▶ 듣기</button><button id="hGoT">${TC[todayT.ci].ico} 이 상황 더 보기</button></div></div>`;
+ h+=`<div class="today" id="todayw" style="background:var(--pan);border-color:var(--line)"><div class="top"><span style="color:var(--acc2)">📖 오늘의 단어 · ${esc(WC[todayW.ci].name)}</span><button id="hMoreW">다른 단어 ↻</button></div>
+  <button class="say jp w1" data-say="${esc(todayW.r||todayW.w)}" data-p="w">${esc(todayW.w)}</button>${todayW.r?`<div class="read jp">${esc(todayW.r)}</div>`:''}<div class="mean" data-p="m">${esc(todayW.m)}</div>
+  <div class="ex"><button class="say jp" data-say="${esc(todayW.ex)}" data-p="e">${esc(todayW.ex)}</button><div class="exm" data-p="em">${esc(todayW.exm)}</div></div></div>`;
+ h+=`<div class="tiles"><button class="tile" data-go="kana"><span class="ic jp" style="color:var(--acc)">あア</span><b>가나</b><small>글자·발음</small></button>
+  <button class="tile" data-go="word"><span class="ic">📖</span><b>단어</b><small>${ALLW.length}개</small></button>
+  <button class="tile" data-go="talk"><span class="ic">💬</span><b>회화</b><small>${TC.reduce((s,c)=>s+c.items.length,0)}문장</small></button></div>`;
+ h+=`<div class="hsec"><h3>あ 가나 익히기<button data-go="kana">전체 보기 ›</button></h3><div class="grid2">${kmodes.map(([k,e,n,s])=>`<button class="go" data-km2="${k}"><span class="e jp">${e}</span><div>${n}<small>${esc(s)}</small></div>${k==='quiz'&&miss?`<span class="cnt">${miss}</span>`:''}</button>`).join('')}</div></div>`;
+ h+=`<div class="hsec"><h3>💬 상황별 회화<button data-go="talk">전체 보기 ›</button></h3><div class="grid2">${TC.map((c,i)=>`<button class="go" data-tc2="${i}"><span class="e">${c.ico}</span><div>${esc(c.name)}<small>${c.items.length}문장</small></div></button>`).join('')}</div></div>`;
+ h+=`<div class="hsec"><h3>📖 카테고리별 단어<button data-go="word">전체 보기 ›</button></h3><div class="grid2">${WC.map((c,i)=>`<button class="go" data-wc2="${i}"><span class="e">${c.ico}</span><div>${esc(c.name)}<small>${c.items.length}개</small></div></button>`).join('')}</div></div>`;
+ P.innerHTML=h;
+ P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setTab(b.dataset.go));
+ P.querySelectorAll('[data-km2]').forEach(b=>b.onclick=()=>{ST.kmode=b.dataset.km2;setTab('kana')});
+ P.querySelectorAll('[data-tc2]').forEach(b=>b.onclick=()=>{ST.tcat=+b.dataset.tc2;setTab('talk')});
+ P.querySelectorAll('[data-wc2]').forEach(b=>b.onclick=()=>{ST.wcat=+b.dataset.wc2;wq='';setTab('word')});
+ $('#hMoreT').onclick=()=>{qStop();todayT=ALLT[Math.random()*ALLT.length|0];renderHome()};
+ $('#hMoreW').onclick=()=>{qStop();todayW=ALLW[Math.random()*ALLW.length|0];renderHome()};
+ $('#hGoT').onclick=()=>{ST.tcat=todayT.ci;setTab('talk');setTimeout(()=>{const c=document.getElementById(`t-${todayT.ci}-${todayT.i}`);c&&c.scrollIntoView({block:'center'})},50)};
+ $('#hPlayT').onclick=()=>{const st=[];addItem(st,0,'today',[{t:todayT.j,p:'j'},S.ko&&{t:todayT.k,l:'ko',p:'k'}]);qStart('오늘의 한 마디',st)}}
 
 /* 클릭 위임: data-say 요소는 누르면 소리 */
 document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){speak1(s.dataset.say,s.dataset.l||'ja',s);return}});
@@ -373,6 +448,8 @@ function openSettings(){loadVoices();const opt=(k,arr,fmt)=>`<div class="mini" s
  <h3>전체 재생에 포함</h3>
  <button class="tog ${S.ko?'on':''}" data-tog="ko"><span>한국어 뜻도 읽기</span><span class="sw"></span></button>
  <button class="tog ${S.ex?'on':''}" data-tog="ex"><span>예문 · 상대 대답 · 예시 단어도 읽기</span><span class="sw"></span></button>
+ <h3>터치감</h3>
+ <button class="tog ${S.vib?'on':''}" data-tog="vib"><span>누를 때 살짝 진동</span><span class="sw"></span></button>
  <h3>일본어 목소리</h3>`;
  h+=jaList.length?`<select id="vsel">${jaList.map(v=>`<option value="${esc(v.voiceURI)}" ${jaV&&v.voiceURI===jaV.voiceURI?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'';
  h+=`<button class="btn2" id="vtest" style="margin-top:8px;width:100%">🔊 들어보기 — こんにちは、よろしくお願いします。</button>`;
@@ -392,7 +469,7 @@ $('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await d
 addEventListener('appinstalled',()=>{$('#installBtn').style.display='none';toast('홈 화면에 설치됐어요!')});
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
-setTab(ST.tab);
+setTab('home');
 </script>
 </body>
 </html>
