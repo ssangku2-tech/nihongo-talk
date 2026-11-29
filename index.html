@@ -177,6 +177,40 @@ nav.tabs button .i{transition:transform .12s}
 .go small{display:block;color:var(--sub);font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .go .cnt{margin-left:auto;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,107,107,.2);color:var(--bad);flex:0 0 auto}
 .toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:#2b2f63;padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;display:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+/* 예문 후리가나: 글자 위에 떠 있어서 카드 높이가 늘지 않음 */
+.rb{position:relative;display:inline}
+.rt{position:absolute;left:50%;bottom:calc(100% - 1px);transform:translateX(-50%);font-size:9px;line-height:1;white-space:nowrap;color:#b9c0ee;font-weight:500;letter-spacing:-.3px;pointer-events:none}
+.speaking .rt{color:var(--acc2)}
+body.nofuri .rt{display:none}
+.ex .lbl{margin-bottom:9px}
+/* 놀이 */
+.fun-hero{display:flex;gap:10px;align-items:center;margin:2px 0 10px}
+.qt{font-size:21px;line-height:1.45}
+.src{font-size:12px;color:var(--acc);font-weight:700;margin-bottom:4px;padding-right:38px}
+.pt{font-size:13px;color:var(--acc2);margin-top:8px}
+.song .tt{font-size:22px;line-height:1.35}
+.song .meta{font-size:12.5px;color:var(--sub);margin-top:3px}
+.song .desc{font-size:13.5px;line-height:1.6;margin-top:8px;color:#dfe2ff}
+.yt{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:9px 13px;border-radius:12px;background:rgba(255,80,80,.16);color:#ff9a9a;font-size:13.5px;font-weight:700;text-decoration:none}
+.yt:active{transform:scale(.95)}
+.gsel{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.gsel button{padding:7px 11px;border-radius:999px;background:var(--pan);border:1px solid var(--line);color:var(--sub);font-size:13px}
+.gsel button.on{background:var(--pan2);color:var(--txt);border-color:var(--acc2)}
+.gstat{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+.gstat b{color:var(--acc2)}
+.combo{color:#ffb35c;font-weight:700}
+.gq{font-size:40px;line-height:1.3;margin:14px 0 2px}
+.gq.ko{font-size:24px;font-family:"Malgun Gothic",sans-serif}
+.gbar{height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.gbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.res{text-align:center;padding:18px 10px}
+.res .big{font-size:54px;font-weight:700;color:var(--acc2)}
+.wrongs{text-align:left;margin-top:14px}
+.wrongs button{display:flex;width:100%;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;background:var(--pan);margin-top:6px;text-align:left}
+.wrongs .jp{font-size:17px}
+.wrongs small{color:var(--sub)}
+.tiles{grid-template-columns:repeat(4,1fr)!important;gap:7px!important}
+.tile{padding:13px 4px 11px!important}.tile .ic{font-size:26px!important}.tile b{font-size:15px!important}
 </style>
 </head>
 <body>
@@ -190,6 +224,7 @@ nav.tabs button .i{transition:transform .12s}
  <section class="pane" id="p-kana"></section>
  <section class="pane" id="p-word"></section>
  <section class="pane" id="p-talk"></section>
+ <section class="pane" id="p-fun"></section>
 </main>
 <div id="player">
  <div class="info"><div class="ti" id="plTi"></div><div class="nw jp" id="plNw"></div></div>
@@ -201,18 +236,22 @@ nav.tabs button .i{transition:transform .12s}
  <button data-tab="kana"><span class="i jp">あ</span>가나</button>
  <button data-tab="word"><span class="i">📖</span>단어</button>
  <button data-tab="talk"><span class="i">💬</span>회화</button>
+ <button data-tab="fun"><span class="i">🎮</span>놀이</button>
 </nav>
 <div class="sheet" id="sheet"><div class="in" id="sheetIn"></div></div>
 <div class="toast" id="toast"></div>
 
 <script src="kana.js"></script>
 <script src="words.js"></script>
+<script src="words2.js"></script>
+<script src="furigana.js"></script>
+<script src="fun.js"></script>
 <script src="talk.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('nt.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('nt.'+k,JSON.stringify(v))}catch(e){}}};
-const S=Object.assign({rep:1,ko:true,ex:true,gap:1,voice:'',vib:true},LS.get('set',{}));S.rate=1;
+const S=Object.assign({rep:1,ko:true,ex:true,gap:1,voice:'',vib:true,furi:true},LS.get('set',{}));S.rate=1;
 const ST=Object.assign({tab:'kana',kmode:'basic',kshow:'both',wcat:0,tcat:0,qscope:'basic',qtype:'k2r'},LS.get('st',{}));
 const saveST=()=>LS.set('st',ST), saveS=()=>LS.set('set',S);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -223,6 +262,10 @@ const K={};for(const m in KANA_ROWS)K[m]=KANA_ROWS[m].map(([lab,cells])=>({lab,c
 const WC=WORD_CATS.map(([name,ico,arr])=>({name,ico,items:arr.map(s=>{const[w,r,m,ex,exm]=s.split('|');return{w,r,m,ex,exm}})}));
 const TC=TALK_CATS.map(a=>{const pre=a[2]==='pre',arr=pre?a[3]:a[2];return{name:a[0],ico:a[1],pre,items:arr.map(s=>{const[j,r,k,ra,rk,tip]=s.split('|');return{j,r,k,ra,rk,tip}})}});
 const isKata=s=>/^[゠-ヿー・\s]+$/.test(s);
+/* 예문 한자 위에 작은 읽기 — 자리를 차지하지 않게 위로 띄움. skip: 카드 단어(이미 읽기가 보임) */
+const isKj=c=>/[一-鿿々]/.test(c);
+function furi(text,skip=''){let o='',i=0;while(i<text.length){if(isKj(text[i])){let mk=null;for(let L=Math.min(6,text.length-i);L>0;L--){const k=text.substr(i,L);if(FURI[k]!=null){mk=k;break}}
+ if(mk){const kj=mk.match(/^[一-鿿々]+/)[0];o+=skip.includes(kj)?esc(kj):`<span class="rb">${esc(kj)}<span class="rt">${esc(FURI[mk])}</span></span>`;o+=esc(mk.slice(kj.length));i+=mk.length}else{o+=esc(text[i]);i++}}else{o+=esc(text[i]);i++}}return '<span>'+o+'</span>'}
 const groupOf=ch=>CONFUSE.findIndex((g,i)=>i<CONFUSE.length-1&&g.items.some(it=>it[0]===ch));
 
 /* ---------- 음성 (TTS) ---------- */
@@ -271,7 +314,7 @@ function addItem(steps,n,el,parts){const gap=S.gap*1000;for(let r=0;r<S.rep;r++)
 /* ---------- 탭 ---------- */
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{qStop();setTab(b.dataset.tab)});
 function setTab(t){ST.tab=t;saveST();document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
- document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));({home:renderHome,kana:renderKana,word:renderWord,talk:renderTalk})[t]();scrollTo(0,0)}
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t));({home:renderHome,kana:renderKana,word:renderWord,talk:renderTalk,fun:renderFun})[t]();scrollTo(0,0)}
 $('#homeTitle').onclick=()=>{qStop();setTab('home')};
 
 /* 터치감: 누를 때 짧은 진동 + 살짝 반짝 */
@@ -293,17 +336,20 @@ function renderHome(){const P=$('#p-home'),d=new Date(),wk='일월화수목금�
   <div class="acts"><button class="p" id="hPlayT">▶ 듣기</button><button id="hGoT">${TC[todayT.ci].ico} 이 상황 더 보기</button></div></div>`;
  h+=`<div class="today" id="todayw" style="background:var(--pan);border-color:var(--line)"><div class="top"><span style="color:var(--acc2)">📖 오늘의 단어 · ${esc(WC[todayW.ci].name)}</span><button id="hMoreW">다른 단어 ↻</button></div>
   <button class="say jp w1" data-say="${esc(todayW.r||todayW.w)}" data-p="w">${esc(todayW.w)}</button>${todayW.r?`<div class="read jp">${esc(todayW.r)}</div>`:''}<div class="mean" data-p="m">${esc(todayW.m)}</div>
-  <div class="ex"><button class="say jp" data-say="${esc(todayW.ex)}" data-p="e">${esc(todayW.ex)}</button><div class="exm" data-p="em">${esc(todayW.exm)}</div></div></div>`;
+  <div class="ex"><button class="say jp" data-say="${esc(todayW.ex)}" data-p="e">${furi(todayW.ex,todayW.w)}</button><div class="exm" data-p="em">${esc(todayW.exm)}</div></div></div>`;
  h+=`<div class="tiles"><button class="tile" data-go="kana"><span class="ic jp" style="color:var(--acc)">あア</span><b>가나</b><small>글자·발음</small></button>
   <button class="tile" data-go="word"><span class="ic">📖</span><b>단어</b><small>${ALLW.length}개</small></button>
-  <button class="tile" data-go="talk"><span class="ic">💬</span><b>회화</b><small>${TC.reduce((s,c)=>s+c.items.length,0)}문장</small></button></div>`;
+  <button class="tile" data-go="talk"><span class="ic">💬</span><b>회화</b><small>${TC.reduce((s,c)=>s+c.items.length,0)}문장</small></button>
+  <button class="tile" data-go="fun"><span class="ic">🎮</span><b>놀이</b><small>게임·노래</small></button></div>`;
  h+=`<div class="hsec"><h3>あ 가나 익히기<button data-go="kana">전체 보기 ›</button></h3><div class="grid2">${kmodes.map(([k,e,n,s])=>`<button class="go" data-km2="${k}"><span class="e jp">${e}</span><div>${n}<small>${esc(s)}</small></div>${k==='quiz'&&miss?`<span class="cnt">${miss}</span>`:''}</button>`).join('')}</div></div>`;
  h+=`<div class="hsec"><h3>💬 상황별 회화<button data-go="talk">전체 보기 ›</button></h3><div class="grid2">${TC.map((c,i)=>`<button class="go" data-tc2="${i}"><span class="e">${c.ico}</span><div>${esc(c.name)}<small>${c.items.length}문장</small></div></button>`).join('')}</div></div>`;
+ h+=`<div class="hsec"><h3>🎮 재밌게 배우기<button data-go="fun">전체 보기 ›</button></h3><div class="grid2">${FMODES.map(([k,e,n,s])=>`<button class="go" data-fm2="${k}"><span class="e">${e}</span><div>${n}<small>${s}</small></div></button>`).join('')}</div></div>`;
  h+=`<div class="hsec"><h3>📖 카테고리별 단어<button data-go="word">전체 보기 ›</button></h3><div class="grid2">${WC.map((c,i)=>`<button class="go" data-wc2="${i}"><span class="e">${c.ico}</span><div>${esc(c.name)}<small>${c.items.length}개</small></div></button>`).join('')}</div></div>`;
  P.innerHTML=h;
  P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>setTab(b.dataset.go));
  P.querySelectorAll('[data-km2]').forEach(b=>b.onclick=()=>{ST.kmode=b.dataset.km2;setTab('kana')});
  P.querySelectorAll('[data-tc2]').forEach(b=>b.onclick=()=>{ST.tcat=+b.dataset.tc2;setTab('talk')});
+ P.querySelectorAll('[data-fm2]').forEach(b=>b.onclick=()=>{ST.fmode=b.dataset.fm2;G.state='setup';setTab('fun')});
  P.querySelectorAll('[data-wc2]').forEach(b=>b.onclick=()=>{ST.wcat=+b.dataset.wc2;wq='';setTab('word')});
  $('#hMoreT').onclick=()=>{qStop();todayT=ALLT[Math.random()*ALLT.length|0];renderHome()};
  $('#hMoreW').onclick=()=>{qStop();todayW=ALLW[Math.random()*ALLW.length|0];renderHome()};
@@ -416,7 +462,7 @@ function wordList(){const L=wordItems(),c=WC[ST.wcat],title=wq?`“${esc(wq)}”
   h+=`<div class="card" id="${id}"><button class="from" data-from="${n}" title="여기부터 연속 재생">▶</button>
   <button class="say jp w1" data-say="${esc(say)}" data-p="w">${esc(w.w)}</button>${isKata(w.w)?'<span class="badge">가타카나</span>':''}${cat?`<span class="badge" style="background:var(--pan2);color:var(--sub)">${esc(cat)}</span>`:''}
   ${w.r?`<div class="read jp">${esc(w.r)}</div>`:''}<div class="mean" data-p="m">${esc(w.m)}</div>
-  <div class="ex"><button class="say jp" data-say="${esc(w.ex)}" data-p="e">${esc(w.ex)}</button><div class="exm" data-p="em">${esc(w.exm)}</div></div></div>`});
+  <div class="ex"><button class="say jp" data-say="${esc(w.ex)}" data-p="e">${furi(w.ex,w.w)}</button><div class="exm" data-p="em">${esc(w.exm)}</div></div></div>`});
  $('#wlist').innerHTML=h;const steps=()=>{const st=[];L.forEach(({w,id},n)=>addItem(st,n,id,[{t:w.r||w.w,p:'w',show:w.w+' — '+w.m},S.ko&&{t:w.m,l:'ko',p:'m',show:w.w+' — '+w.m},S.ex&&{t:w.ex,p:'e',show:w.ex},S.ex&&S.ko&&{t:w.exm,l:'ko',p:'em',show:w.exm}]));return st};
  const ttl=wq?'검색 결과':c.name;if(L.length)$('#wAll').onclick=()=>qStart(ttl,steps());
  $('#wlist').querySelectorAll('[data-from]').forEach(b=>b.onclick=()=>qStart(ttl,steps(),+b.dataset.from))}
@@ -450,6 +496,8 @@ function openSettings(){loadVoices();const opt=(k,arr,fmt)=>`<div class="mini" s
  <button class="tog ${S.ex?'on':''}" data-tog="ex"><span>예문 · 상대 대답 · 예시 단어도 읽기</span><span class="sw"></span></button>
  <h3>터치감</h3>
  <button class="tog ${S.vib?'on':''}" data-tog="vib"><span>누를 때 살짝 진동</span><span class="sw"></span></button>
+ <h3>예문</h3>
+ <button class="tog ${S.furi?'on':''}" data-tog="furi"><span>예문 한자 위에 읽는 법 표시</span><span class="sw"></span></button>
  <h3>일본어 목소리</h3>`;
  h+=jaList.length?`<select id="vsel">${jaList.map(v=>`<option value="${esc(v.voiceURI)}" ${jaV&&v.voiceURI===jaV.voiceURI?'selected':''}>${esc(v.name)}</option>`).join('')}</select>`:'';
  h+=`<button class="btn2" id="vtest" style="margin-top:8px;width:100%">🔊 들어보기 — こんにちは、よろしくお願いします。</button>`;
@@ -458,7 +506,7 @@ function openSettings(){loadVoices();const opt=(k,arr,fmt)=>`<div class="mini" s
  h+=`<div class="note" style="margin-top:16px">전체 재생 중에는 화면이 꺼지지 않게 해 둬요. 폰 음성은 화면이 꺼지면 멈춰요.</div></div>`;
  openSheet(h);const I=$('#sheetIn');
  I.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{S[b.dataset.set]=+b.dataset.v;saveS();I.querySelectorAll(`[data-set="${b.dataset.set}"]`).forEach(x=>x.classList.toggle('on',x===b))});
- I.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S[k]=!S[k];saveS();b.classList.toggle('on',S[k])});
+ I.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const k=b.dataset.tog;S[k]=!S[k];saveS();b.classList.toggle('on',S[k]);if(k==='furi')document.body.classList.toggle('nofuri',!S.furi)});
  const vs=$('#vsel');if(vs)vs.onchange=()=>{S.voice=vs.value;saveS();loadVoices();speak1('こんにちは')};
  $('#vtest').onclick=()=>speak1('こんにちは、よろしくお願いします。')}
 
@@ -468,6 +516,79 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#ins
 $('#installBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#installBtn').style.display='none'};
 addEventListener('appinstalled',()=>{$('#installBtn').style.display='none';toast('홈 화면에 설치됐어요!')});
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- 놀이 ---------- */
+const FMODES=[['game','🎮','단어 게임','뜻 맞히기·듣기 퀴즈'],['quote','🎬','명대사','만화·드라마 한 줄'],['song','🎵','노래','유명한 일본 노래'],['prov','🍡','속담','한국 속담과 비교'],['ono','💥','의성어·의태어','ぺこぺこ, わくわく']];
+const shortM=m=>m.replace(/\s*\(.*?\)/g,'').trim();
+function renderFun(){const P=$('#p-fun'),m=ST.fmode||'game';
+ let h='<div class="sticky"><div class="seg">'+FMODES.map(([k,e,n])=>`<button data-fm="${k}" class="${k===m?'on':''}">${e} ${n}</button>`).join('')+'</div></div><div id="funBody"></div>';
+ P.innerHTML=h;P.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{qStop();ST.fmode=b.dataset.fm;saveST();renderFun();scrollTo(0,0)});
+ ({game:gameView,quote:quoteView,song:songView,prov:provView,ono:onoView})[m]($('#funBody'));
+ const on=P.querySelector('.seg .on');on&&on.scrollIntoView({inline:'center',block:'nearest'})}
+function playBtn(id){return `<button class="play" id="${id}">▶ 전체 재생</button>`}
+function bindFrom(box,title,steps){box.querySelectorAll('[data-from]').forEach(b=>b.onclick=()=>qStart(title,steps(),+b.dataset.from));const a=box.querySelector('#fAll');if(a)a.onclick=()=>qStart(title,steps())}
+function quoteView(B){let h=`<div class="bar"><h2>🎬 명대사로 배우기<small>${QUOTES.length}개</small></h2>${playBtn('fAll')}</div><div class="note">만화·드라마의 유명한 한 줄과, 그 안의 문법을 일상에서 쓰는 법이에요.</div>`;
+ QUOTES.forEach((q,i)=>{h+=`<div class="card" id="fq-${i}"><button class="from" data-from="${i}">▶</button><div class="src">${esc(q[0])} · ${esc(q[1])}</div>
+  <button class="say jp qt" data-say="${esc(q[2])}" data-p="j">${esc(q[2])}</button><div class="read jp">${esc(q[3])}</div><div class="mean" data-p="k">${esc(q[4])}</div>
+  <div class="pt">💡 ${esc(q[5])}</div><div class="ex"><div class="lbl">이렇게 써 보세요</div><button class="say jp" data-say="${esc(q[6])}" data-p="e">${furi(q[6])}</button><div class="exm" data-p="em">${esc(q[7])}</div></div></div>`});
+ B.innerHTML=h;bindFrom(B,'명대사',()=>{const st=[];QUOTES.forEach((q,n)=>addItem(st,n,'fq-'+n,[{t:q[2],p:'j',show:q[2]},S.ko&&{t:q[4],l:'ko',p:'k',show:q[4]},S.ex&&{t:q[6],p:'e',show:q[6]},S.ex&&S.ko&&{t:q[7],l:'ko',p:'em',show:q[7]}]));return st})}
+function songView(B){let h=`<div class="bar"><h2>🎵 노래로 배우기<small>${SONGS.length}곡</small></h2></div><div class="note">일본 사람이라면 다 아는 노래들이에요. <b style="color:var(--acc2)">가사는 저작권 때문에 앱에 넣지 못해서</b>, 유튜브 버튼을 누르면 가사가 나오는 영상을 바로 찾아 줘요. 제목에 나오는 표현부터 익혀 보세요.</div>`;
+ SONGS.forEach((s,i)=>{const q=encodeURIComponent(s.t.replace(/〜.*〜/,'')+' '+s.who.replace(/\s*\(.*\)/,'')+' 歌詞');
+  h+=`<div class="card song" id="fs-${i}"><div class="src" style="padding-right:0">${s.y}년 · ${esc(s.who)}</div><button class="say jp tt" data-say="${esc(s.t.replace(/〜.*〜/,''))}">${esc(s.t)}</button><div class="read jp">${esc(s.r)}</div><div class="mean">${esc(s.k)}</div>
+  <div class="desc">${esc(s.d)}</div><div class="pt">💡 ${esc(s.pt)}</div><a class="yt" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">▶ 유튜브에서 듣기 (가사 영상)</a></div>`});
+ B.innerHTML=h}
+function provView(B){let h=`<div class="bar"><h2>🍡 속담<small>${PROVERBS.length}개</small></h2>${playBtn('fAll')}</div><div class="note">일본 속담과 비슷한 한국 속담을 같이 보면 훨씬 잘 외워져요.</div>`;
+ PROVERBS.forEach((p,i)=>{h+=`<div class="card" id="fp-${i}"><button class="from" data-from="${i}">▶</button><button class="say jp qt" data-say="${esc(p[0])}" data-p="j">${esc(p[0])}</button><div class="read jp">${esc(p[1])}</div>
+  <div class="exm" style="margin-top:4px">직역: ${esc(p[2])}</div><div class="mean" data-p="k">${esc(p[3])}</div>${p[4]!=='—'?`<div class="pt">🇰🇷 ${esc(p[4])}</div>`:''}</div>`});
+ B.innerHTML=h;bindFrom(B,'속담',()=>{const st=[];PROVERBS.forEach((p,n)=>addItem(st,n,'fp-'+n,[{t:p[0],p:'j',show:p[0]},S.ko&&{t:p[3],l:'ko',p:'k',show:p[3]}]));return st})}
+function onoView(B){let h=`<div class="bar"><h2>💥 의성어·의태어<small>${ONOMA.length}개</small></h2>${playBtn('fAll')}</div><div class="note">일본어는 소리·모양을 흉내 내는 말이 아주 많아요. 같은 소리를 두 번 반복하는 게 특징!</div>`;
+ ONOMA.forEach((o,i)=>{h+=`<div class="card" id="fo-${i}"><button class="from" data-from="${i}">▶</button><button class="say jp w1" data-say="${esc(o[0])}" data-p="w">${esc(o[0])}</button><div class="mean" data-p="m">${esc(o[1])}</div>
+  <div class="ex"><button class="say jp" data-say="${esc(o[2])}" data-p="e">${furi(o[2])}</button><div class="exm" data-p="em">${esc(o[3])}</div></div></div>`});
+ B.innerHTML=h;bindFrom(B,'의성어·의태어',()=>{const st=[];ONOMA.forEach((o,n)=>addItem(st,n,'fo-'+n,[{t:o[0],p:'w',show:o[0]+' — '+o[1]},S.ko&&{t:o[1],l:'ko',p:'m',show:o[1]},S.ex&&{t:o[2],p:'e',show:o[2]},S.ex&&S.ko&&{t:o[3],l:'ko',p:'em',show:o[3]}]));return st})}
+
+/* 단어 게임 */
+const G={mode:'j2k',cat:-1,list:[],i:0,ok:0,combo:0,maxc:0,wrong:[],lock:false,state:'setup'};
+const GMODES=[['j2k','일본어 보고 뜻'],['s2k','듣고 뜻 맞히기'],['k2j','뜻 보고 일본어']];
+function gPool(){return G.cat<0?ALLW:ALLW.filter(w=>w.ci===G.cat)}
+function gameView(B){G.box=B;if(G.state==='play')return gQuestion();if(G.state==='result')return gResult();
+ const best=LS.get('gbest',{}),key=G.mode+'_'+G.cat;
+ B.innerHTML=`<div class="card"><div class="ko1" style="padding-right:0">🎮 단어 게임 — 10문제</div><div class="note" style="margin:4px 0 10px">맞히면 콤보 🔥가 올라가요. 틀린 단어는 끝나고 다시 들을 수 있어요.</div>
+ <div class="lbl">게임 방식</div><div class="gsel">${GMODES.map(([k,n])=>`<button data-gm="${k}" class="${k===G.mode?'on':''}">${n}</button>`).join('')}</div>
+ <div class="lbl">범위</div><div class="gsel"><button data-gc="-1" class="${G.cat<0?'on':''}">전체 단어</button>${WC.map((c,i)=>`<button data-gc="${i}" class="${i===G.cat?'on':''}">${c.ico} ${esc(c.name)}</button>`).join('')}</div>
+ <button class="play" id="gStart" style="width:100%;padding:14px;font-size:16px">▶ 시작하기</button>
+ <div class="gstat" style="margin-top:10px"><span>이 조합 최고 기록</span><b>${best[key]!=null?best[key]+' / 10':'아직 없음'}</b></div></div>`;
+ B.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{G.mode=b.dataset.gm;gameView(B)});
+ B.querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{G.cat=+b.dataset.gc;gameView(B)});
+ $('#gStart').onclick=()=>gStart(shuf(gPool()).slice(0,10))}
+function gStart(list){Object.assign(G,{list,i:0,ok:0,combo:0,maxc:0,wrong:[],state:'play'});scrollTo(0,0);gQuestion()}
+function gQuestion(){const B=G.box,t=G.list[G.i];G.lock=false;
+ const pool=gPool().length>=8?gPool():ALLW,opts=[t];
+ shuf(pool).forEach(w=>{if(opts.length<4&&!opts.some(o=>shortM(o.m)===shortM(w.m)||o.w===w.w))opts.push(w)});
+ const o2=shuf(opts),k2j=G.mode==='k2j';
+ const q=G.mode==='j2k'?`<div class="gq jp">${esc(t.w)}</div>${t.r?`<div class="read jp">${esc(t.r)}</div>`:''}`:G.mode==='s2k'?`<button class="qsnd" id="gplay">🔊</button><div class="note" style="margin:0">잘 듣고 뜻을 고르세요 (다시 들으려면 🔊)</div>`:`<div class="gq ko">${esc(shortM(t.m))}</div><div class="note" style="margin:0">맞는 일본어를 고르세요</div>`;
+ B.innerHTML=`<div class="card qbox"><div class="gstat"><span>${G.i+1} / ${G.list.length}</span><span>${G.combo>1?`<span class="combo">🔥 ${G.combo} 콤보</span> · `:''}정답 <b>${G.ok}</b></span></div><div class="gbar"><i style="width:${G.i/G.list.length*100}%"></i></div>
+  ${q}<div class="qopts">${o2.map(o=>`<button class="${k2j?'jp':''}" style="font-size:${k2j?19:15}px" data-o="${esc(o.w)}">${esc(k2j?o.w:shortM(o.m))}</button>`).join('')}</div><div class="qmsg" id="gmsg"></div>
+  <button class="btn2" id="gquit" style="margin-top:6px;font-size:13px;color:var(--sub)">그만하기</button></div>`;
+ const sayT=()=>speak1(t.r||t.w);if(G.mode!=='k2j')setTimeout(sayT,200);const gp=$('#gplay');if(gp)gp.onclick=sayT;
+ $('#gquit').onclick=()=>{G.state='setup';gameView(B)};
+ B.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{if(G.lock)return;G.lock=true;const ok=b.dataset.o===t.w;
+  B.querySelectorAll('[data-o]').forEach(x=>{if(x.dataset.o===t.w)x.classList.add('right')});
+  if(ok){G.ok++;G.combo++;G.maxc=Math.max(G.maxc,G.combo)}else{b.classList.add('wrong');G.combo=0;G.wrong.push(t)}
+  speak1(t.r||t.w);
+  $('#gmsg').innerHTML=(ok?`<b>${G.combo>2?'🔥 '+G.combo+' 콤보!':'정답!'}</b> `:'<span style="color:var(--bad)">아쉬워요</span> ')+`<span class="jp" style="font-size:18px">${esc(t.w)}</span>${t.r?` (${esc(t.r)})`:''} = ${esc(t.m)}`+(ok?'':`<div style="margin-top:8px"><button class="btn2" id="gnext">다음 →</button></div>`);
+  const nx=()=>{if(G.state!=='play'||G.list[G.i]!==t)return;G.i++;if(G.i>=G.list.length){G.state='result';gResult()}else gQuestion()};
+  if(ok)setTimeout(nx,1300);else $('#gnext').onclick=nx})}
+function gResult(){const B=G.box,n=G.list.length,best=LS.get('gbest',{}),key=G.mode+'_'+G.cat,full=n===10,nb=full&&(best[key]==null||G.ok>best[key]);
+ if(nb){best[key]=G.ok;LS.set('gbest',best)}
+ const msg=G.ok===n?'완벽해요! 🎉':G.ok>=n*.8?'아주 잘했어요! 👏':G.ok>=n*.5?'좋아요, 조금만 더! 💪':'다시 해 보면 금방 늘어요 🙂';
+ B.innerHTML=`<div class="card res"><div class="note" style="margin:0">${esc(GMODES.find(x=>x[0]===G.mode)[1])} · ${G.cat<0?'전체 단어':esc(WC[G.cat].name)}${full?'':' · 틀린 것 다시'}</div><div class="big">${G.ok} / ${n}</div><div style="font-size:16px">${msg}</div>
+  <div class="gstat" style="justify-content:center;gap:14px;margin-top:8px"><span>최고 콤보 <b>${G.maxc}</b></span>${full?`<span>${nb?'<b>🏆 새 기록!</b>':'최고 기록 <b>'+best[key]+'</b>'}</span>`:''}</div>
+  ${G.wrong.length?`<div class="wrongs"><div class="lbl">틀린 단어 — 눌러서 다시 듣기</div>${G.wrong.map(w=>`<button data-say="${esc(w.r||w.w)}"><span class="jp">${esc(w.w)}</span><small>${w.r?esc(w.r)+' · ':''}${esc(w.m)}</small></button>`).join('')}</div>`:''}
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="play" id="gAgain" style="flex:1;padding:13px">다시 하기</button>${G.wrong.length?'<button class="btn2" id="gWrong" style="flex:1">틀린 것만 다시</button>':''}</div>
+  <button class="btn2" id="gSet" style="margin-top:8px;width:100%;font-size:13px;color:var(--sub)">방식·범위 바꾸기</button></div>`;
+ $('#gAgain').onclick=()=>gStart(shuf(gPool()).slice(0,10));const gw=$('#gWrong');if(gw)gw.onclick=()=>gStart(shuf(G.wrong));$('#gSet').onclick=()=>{G.state='setup';gameView(B)}}
+
+if(!S.furi)document.body.classList.add('nofuri');
 
 setTab('home');
 </script>
