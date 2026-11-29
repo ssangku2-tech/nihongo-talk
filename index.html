@@ -68,7 +68,7 @@ nav.tabs button.on .i{background:rgba(255,125,156,.16)}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035));border:1px solid var(--line);border-radius:18px;padding:14px 15px;margin-bottom:11px;position:relative;scroll-margin:150px;box-shadow:0 3px 14px rgba(0,0,0,.18)}
 .say{display:inline-flex;align-items:center;gap:6px;text-align:left}
 .say::after{content:"";flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:rgba(200,242,106,.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c8f26a' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 5 6 9H3v6h3l5 4z' fill='%23c8f26a'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.6 5.4a9.5 9.5 0 0 1 0 13.2'/%3E%3C/svg%3E") center/15px no-repeat;border:1px solid rgba(200,242,106,.18);transition:background-color .2s}
-.card .say:not(.chip){display:flex;width:100%;justify-content:space-between;gap:10px}
+.card .say:not(.chip){display:inline-flex;max-width:100%;align-items:center;gap:10px}
 .card .say:not(.chip)>span:first-child{min-width:0}
 .say.speaking::after,.speaking .say::after{background-color:rgba(200,242,106,.35)}
 .chip.say::after{width:20px;height:20px;background-size:11px}
@@ -87,7 +87,7 @@ nav.tabs button.on .i{background:rgba(255,125,156,.16)}
 .ko1{font-size:15.5px;font-weight:700;color:#ffd5df;padding-right:38px}
 .t1{font-size:20px;line-height:1.45;margin-top:6px}
 .from+.say{padding-right:42px}
-.today .say{display:flex;width:100%;justify-content:space-between;gap:10px}
+.today .say{display:inline-flex;max-width:100%;align-items:center;gap:10px}
 .today .say>span:first-child{min-width:0}
 .tip{font-size:12.5px;color:var(--acc2);margin-top:6px;opacity:.9}
 .lbl{font-size:12px;color:var(--sub);margin-bottom:2px}
