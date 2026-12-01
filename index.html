@@ -15,7 +15,7 @@
 :root{--bg:#151833;--bg2:#0d0f22;--pan:rgba(255,255,255,.055);--pan2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--txt:#eef0ff;--sub:#9ca2c8;--acc:#ff7d9c;--acc2:#c8f26a;--ok:#5fd68f;--bad:#ff6b6b;
 --safeb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%}
+html,body{margin:0;min-height:100%}
 body{background:radial-gradient(120% 80% at 80% -10%,#2b2f63 0,var(--bg) 45%,var(--bg2) 100%) fixed;color:var(--txt);font-family:"Malgun Gothic","Noto Sans KR",system-ui,sans-serif;font-size:15px;overscroll-behavior:none}
 .jp{font-family:"Zen Maru Gothic","Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif;font-weight:700}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
@@ -38,7 +38,7 @@ nav.tabs button.on .i{background:rgba(255,125,156,.16)}
 .seg::-webkit-scrollbar{display:none}
 .seg button{flex:0 0 auto;padding:8px 13px;border-radius:999px;background:var(--pan);border:1px solid var(--line);color:var(--sub);font-size:14px;white-space:nowrap}
 .seg button.on{background:linear-gradient(135deg,#ff8fab,#ff6f91);border-color:transparent;color:#1a0d14;font-weight:700;box-shadow:0 3px 12px rgba(255,111,145,.3)}
-.sticky{position:sticky;top:59px;z-index:10;margin:0 -12px 6px;padding:8px 12px 0;background:#141731;box-shadow:0 8px 12px -6px rgba(0,0,0,.45);border-bottom:1px solid rgba(255,255,255,.05)}
+.sticky{position:sticky;top:calc(var(--hh,59px) - 1px);z-index:10;margin:0 -12px 6px;padding:8px 12px 0;background:#141731;box-shadow:0 8px 12px -6px rgba(0,0,0,.45);border-bottom:1px solid rgba(255,255,255,.05)}
 .bar{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
 .bar h2{margin:0;font-size:17px;flex:1;display:flex;align-items:baseline;gap:2px}
 .bar h2 small{color:var(--sub);font-weight:400;font-size:13px;margin-left:4px}
@@ -228,6 +228,7 @@ body.nofuri .rt{display:none}
 .wrongs small{color:var(--sub)}
 .tiles{grid-template-columns:repeat(4,1fr)!important;gap:7px!important}
 .tile{padding:13px 4px 11px!important}.tile .ic{font-size:26px!important}.tile b{font-size:15px!important}
+.sticky::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;background:#141731}
 </style>
 </head>
 <body>
@@ -625,6 +626,9 @@ function gResult(){const B=G.box,n=G.list.length,best=LS.get('gbest',{}),key=G.m
 
 if(!S.furi)document.body.classList.add('nofuri');
 
+/* 제목줄 실제 높이에 맞춰 카테고리 바를 바로 붙임 (틈 없게) */
+const setHH=()=>document.documentElement.style.setProperty('--hh',$('header').getBoundingClientRect().height+'px');setHH();
+if('ResizeObserver'in window)new ResizeObserver(setHH).observe($('header'));addEventListener('resize',setHH);
 setTab('home');
 </script>
 </body>
