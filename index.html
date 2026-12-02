@@ -24,15 +24,17 @@ header h1{flex:1;margin:0;font-size:18px;letter-spacing:-.3px}
 header h1 b{color:var(--acc)}
 .hbtn{width:38px;height:38px;border-radius:12px;background:var(--pan);display:grid;place-items:center;font-size:18px}
 #installBtn{width:auto;padding:0 12px;font-size:13px;color:var(--bg);background:var(--acc2);font-weight:700;display:none}
-main{padding:12px 12px calc(140px + var(--safeb));max-width:760px;margin:0 auto}
+main{padding:12px 12px calc(175px + var(--safeb));max-width:760px;margin:0 auto}
 .pane{display:none}.pane.on{display:block}
 /* 탭바 */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(13,15,34,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:var(--safeb)}
-nav.tabs button{flex:1;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub);font-size:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:5px;background:#0e1029;border-top:1px solid rgba(255,255,255,.09);padding:0 6px calc(6px + var(--safeb));box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+nav.tabs button{flex:1;position:relative;padding:9px 0 7px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--sub);font-size:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);border-top:0;border-radius:0 0 14px 14px}
+nav.tabs button::before{content:"";position:absolute;left:18%;right:18%;top:0;height:3px;border-radius:0 0 4px 4px;background:transparent}
+nav.tabs button.on{background:linear-gradient(180deg,rgba(255,125,156,.26),rgba(255,125,156,.10));border-color:rgba(255,125,156,.38);color:#ffe3ea;font-weight:700}
+nav.tabs button.on::before{background:var(--acc)}
 nav.tabs button .i{font-size:21px;line-height:1.1}
-nav.tabs button.on{color:var(--acc);font-weight:700}
 nav.tabs button .i{padding:2px 14px;border-radius:14px}
-nav.tabs button.on .i{background:rgba(255,125,156,.16)}
+nav.tabs button.on .i{background:none}
 /* 세그먼트·칩 */
 .seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px}
 .seg::-webkit-scrollbar{display:none}
@@ -62,6 +64,8 @@ nav.tabs button.on .i{background:rgba(255,125,156,.16)}
 .kc small{font-size:11px;color:var(--sub);margin-top:3px;white-space:nowrap}
 .kc:active{background:var(--pan2)}
 .now{outline:2px solid var(--acc2)!important;background:rgba(200,242,106,.1)!important}
+.card.held{outline-style:dashed!important;opacity:.92}
+.card.held::after{content:"⏸ 일시정지 · 카드를 누르면 계속";position:absolute;left:50%;top:-11px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--acc2);color:#18210a;z-index:2}
 .speaking{color:var(--acc2)!important}
 .note{color:var(--sub);font-size:13px;line-height:1.6;margin:6px 2px 12px}
 /* 카드 */
@@ -150,12 +154,13 @@ nav.tabs button.on .i{background:rgba(255,125,156,.16)}
 .tog.on .sw{background:var(--acc2)}.tog.on .sw::after{left:21px}
 .warn{background:rgba(255,107,107,.14);border:1px solid rgba(255,107,107,.4);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin-top:10px}
 /* 재생바 */
-#player{position:fixed;left:8px;right:8px;bottom:calc(64px + var(--safeb));z-index:31;display:none;max-width:744px;margin:0 auto;background:rgba(36,40,84,.96);backdrop-filter:blur(14px);border:1px solid rgba(200,242,106,.35);border-radius:16px;padding:9px 10px;align-items:center;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#player{position:fixed;left:8px;right:8px;bottom:calc(var(--nh,64px) + 6px);z-index:31;display:none;max-width:744px;margin:0 auto;background:rgba(36,40,84,.96);backdrop-filter:blur(14px);border:1px solid rgba(200,242,106,.35);border-radius:18px;padding:12px 10px 14px;align-items:center;gap:7px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 #player.on{display:flex}
 #player .info{flex:1;min-width:0}
 #player .ti{font-size:11.5px;color:var(--acc2)}
 #player .nw{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#player button{width:38px;height:38px;border-radius:11px;background:var(--pan2);font-size:15px}
+#player button{width:46px;height:54px;border-radius:13px;background:var(--pan2);font-size:19px;flex:0 0 auto}
+#player #plPause{background:linear-gradient(135deg,#d6f77f,#b5e651);color:#18210a}
 #player .prog{position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
 #player .prog i{display:block;height:100%;background:var(--acc2);width:0}
 /* 터치감: 누르는 순간 살짝 눌리고 밝아짐 */
@@ -374,7 +379,7 @@ function qJump(d){if(!Q.on)return;const n=Q.steps[Q.i].n;let i=Q.i;
  i=Math.max(0,i);
  if(Q.track){const ch=TR.cur;if(ch&&i>=ch.from&&i<ch.to){AU.currentTime=ch.starts[i-ch.from];if(Q.paused){Q.paused=false;wake(true)}const p=AU.play();if(p&&p.catch)p.catch(()=>{});tick(Q.run,true)}else{AU.pause();playFrom(i)}return}
  Q.i=i;Q.run++;if(TS)TS.cancel();stopAudio();Q.paused=false;setTimeout(qLoop,80)}
-function clearMark(){lastMark.forEach(e=>e&&e.classList.remove('now','speaking'));lastMark=[]}
+function clearMark(){lastMark.forEach(e=>e&&e.classList.remove('now','speaking','held'));lastMark=[]}
 /* 읽는 카드를 위쪽 탭(제목·카테고리) 아래, 재생바 위의 보이는 칸 가운데로 */
 function mark(st){clearMark();const c=document.getElementById(st.el);if(!c)return;c.classList.add('now');lastMark.push(c);
  if(st.p){const p=c.querySelector('[data-p="'+st.p+'"]');if(p){p.classList.add('speaking');lastMark.push(p)}}
@@ -382,7 +387,7 @@ function mark(st){clearMark();const c=document.getElementById(st.el);if(!c)retur
  const botEdge=Math.min(innerHeight,$('#player').getBoundingClientRect().top||innerHeight)-8;
  const r=c.getBoundingClientRect();if(r.top<topEdge||r.bottom>botEdge){const mid=(topEdge+botEdge)/2;let dy=r.top+r.height/2-mid;if(r.height>botEdge-topEdge)dy=r.top-topEdge;scrollBy({top:dy,behavior:'smooth'})}}
 function updBar(){const st=Q.steps[Q.i];if(!st)return;$('#plTi').textContent=Q.title+'  ·  '+(st.n+1)+' / '+(Q.steps[Q.steps.length-1].n+1);
- $('#plNw').textContent=st.show||st.t;$('#plPause').textContent=Q.paused?'▶':'⏸';$('#plProg').style.width=((Q.i+1)/Q.steps.length*100)+'%'}
+ $('#plNw').textContent=st.show||st.t;$('#plPause').textContent=Q.paused?'▶':'⏸';document.querySelectorAll('.card.now').forEach(e=>e.classList.toggle('held',Q.paused));$('#plProg').style.width=((Q.i+1)/Q.steps.length*100)+'%'}
 $('#plPause').onclick=qPause;$('#plStop').onclick=qStop;$('#plNext').onclick=()=>qJump(1);$('#plPrev').onclick=()=>qJump(-1);
 /* 한 항목을 재생 단계로 바꾸기 */
 function addItem(steps,n,el,parts){const gap=S.gap*1000;for(let r=0;r<S.rep;r++)parts.filter(Boolean).forEach((p,i,a)=>steps.push({n,el,t:p.t,l:p.l,p:p.p,show:p.show,after:i===a.length-1?(r===S.rep-1?gap:600):(p.g||350)}))}
@@ -433,6 +438,8 @@ function renderHome(){const P=$('#p-home'),d=new Date(),wk='일월화수목금�
  $('#hPlayT').onclick=()=>{const st=[];addItem(st,0,'today',[{t:todayT.j,p:'j'},S.ko&&{t:todayT.k,l:'ko',p:'k'}]);qStart('오늘의 한 마디',st)}}
 
 /* 클릭 위임: data-say 요소는 누르면 소리 */
+document.addEventListener('click',e=>{if(!Q.on)return;const c=e.target.closest('.card');const st=Q.steps[Q.i];
+ if(c&&st&&c.id===st.el&&!e.target.closest('.from,a')){e.preventDefault();e.stopImmediatePropagation();qPause()}},true);
 document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){speak1(s.dataset.say,s.dataset.l||'ja',s);return}});
 
 /* ---------- 가나 ---------- */
@@ -668,7 +675,7 @@ function gResult(){const B=G.box,n=G.list.length,best=LS.get('gbest',{}),key=G.m
 if(!S.furi)document.body.classList.add('nofuri');
 
 /* 제목줄 실제 높이에 맞춰 카테고리 바를 바로 붙임 (틈 없게) */
-const setHH=()=>document.documentElement.style.setProperty('--hh',$('header').getBoundingClientRect().height+'px');setHH();
+const setHH=()=>{const r=document.documentElement.style;r.setProperty('--hh',$('header').getBoundingClientRect().height+'px');r.setProperty('--nh',$('nav.tabs').getBoundingClientRect().height+'px')};setHH();
 if('ResizeObserver'in window)new ResizeObserver(setHH).observe($('header'));addEventListener('resize',setHH);
 setTab('home');
 </script>
