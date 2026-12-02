@@ -322,18 +322,52 @@ if(MS){const h=(a,f)=>{try{MS.setActionHandler(a,f)}catch(e){}};
  h('play',()=>{if(Q.on&&Q.paused)qPause()});h('pause',()=>{if(Q.on&&!Q.paused)qPause()});
  h('nexttrack',()=>qJump(1));h('previoustrack',()=>qJump(-1));h('stop',qStop)}
 function msMeta(st){if(!MS)return;try{MS.metadata=new MediaMetadata({title:st.show||st.t,artist:Q.title+' · '+(st.n+1)+'/'+(Q.steps[Q.steps.length-1].n+1),album:'일본어 회화',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});MS.playbackState=Q.paused?'paused':'playing'}catch(e){}}
+/* 연속 재생은 음성 파일들을 앞뒤 빈소리를 잘라 하나의 긴 소리로 이어 붙여 틀어요.
+   → 문장 사이에 파일을 새로 불러오느라 멈추는 일이 없고, 화면이 꺼져도 음악처럼 끝까지 이어짐 */
+const SR=24000,PCM=new Map(),TR={cur:null,next:null};let OAC=null;
+function trimPCM(d){const th=.012;let a=0,b=d.length-1;while(a<b&&Math.abs(d[a])<th)a++;while(b>a&&Math.abs(d[b])<th)b--;
+ return d.slice(Math.max(0,a-Math.round(SR*.03)),Math.min(d.length,b+Math.round(SR*.07)))}
+function decodeClip(url){if(PCM.has(url))return PCM.get(url);
+ const p=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{OAC=OAC||new OfflineAudioContext(1,1,SR);return new Promise((ok,no)=>{const x=OAC.decodeAudioData(b,ok,no);if(x&&x.catch)x.catch(no)})}).then(buf=>trimPCM(buf.getChannelData(0)));
+ p.catch(()=>PCM.delete(url));PCM.set(url,p);if(PCM.size>500)PCM.delete(PCM.keys().next().value);return p}
+function chunkEnd(from,first){const lim=first?3:12;let cnt=0,i=from,n=null;while(i<Q.steps.length){if(Q.steps[i].n!==n){n=Q.steps[i].n;if(++cnt>lim)break}i++}return i}
+async function buildChunk(from,to){const ss=Q.steps.slice(from,to),urls=ss.map(s=>clipUrl(s.l||'ja',s.t));if(urls.some(u=>!u))throw 'noclip';
+ const pcs=await Promise.all(urls.map(decodeClip));let len=0;const starts=[];
+ pcs.forEach((p,k)=>{starts.push(len/SR);len+=p.length+Math.round(SR*(ss[k].after||300)/1000)});
+ const v=new DataView(new ArrayBuffer(44+len*2)),w=(o,s)=>{for(let j=0;j<s.length;j++)v.setUint8(o+j,s.charCodeAt(j))};
+ w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
+ pcs.forEach((p,k)=>{let o=44+Math.round(starts[k]*SR)*2;for(let j=0;j<p.length;j++,o+=2){const x=Math.max(-1,Math.min(1,p[j]));v.setInt16(o,x<0?x*32768:x*32767,true)}});
+ return {from,to,starts,url:URL.createObjectURL(new Blob([v],{type:'audio/wav'}))}}
+function dropChunk(c){if(c)try{URL.revokeObjectURL(c.url)}catch(e){}}
+async function playFrom(i){const my=++Q.run;Q.i=i;Q.paused=false;dropChunk(TR.next);TR.next=null;$('#plNw').textContent='소리 준비 중…';
+ let ch;try{ch=await buildChunk(i,chunkEnd(i,true))}catch(e){if(my!==Q.run)return;Q.track=false;return qLoop()}
+ if(my!==Q.run)return dropChunk(ch);startChunk(ch,my)}
+function startChunk(ch,my){const old=TR.cur;TR.cur=ch;TR.next=null;AU.onended=()=>chunkDone(my);AU.onerror=()=>{if(my===Q.run){Q.track=false;qLoop()}};
+ AU.ontimeupdate=()=>tick(my);AU.src=ch.url;const p=AU.play();if(p&&p.catch)p.catch(()=>{});dropChunk(old);tick(my,true);
+ if(ch.to<Q.steps.length)buildChunk(ch.to,chunkEnd(ch.to)).then(n=>{if(my===Q.run&&TR.cur===ch)TR.next=n;else dropChunk(n)}).catch(()=>{})}
+function chunkDone(my){if(my!==Q.run)return;const ch=TR.cur;if(ch.to>=Q.steps.length)return qStop();
+ if(TR.next)startChunk(TR.next,my);else playFrom(ch.to)}
+function tick(my,force){const ch=TR.cur;if(my!==Q.run||!ch)return;const t=AU.currentTime+.05;let k=0;while(k+1<ch.starts.length&&ch.starts[k+1]<=t)k++;
+ const i=ch.from+k;if(i===Q.i&&!force)return;Q.i=i;const st=Q.steps[i];if(document.visibilityState==='visible')mark(st);updBar();msMeta(st)}
 function qStart(title,steps,from=0){qStop();if(!steps.length)return;if(TS)TS.cancel();
- Q.steps=steps;Q.title=title;Q.on=true;Q.paused=false;Q.i=Math.max(0,steps.findIndex(s=>s.n===from));wake(true);$('#player').classList.add('on');qLoop()}
+ Q.steps=steps;Q.title=title;Q.on=true;Q.paused=false;Q.i=Math.max(0,steps.findIndex(s=>s.n===from));wake(true);$('#player').classList.add('on');updBar();
+ Q.track=!!(AIDX&&AIDX.size&&window.OfflineAudioContext&&steps.every(s=>clipUrl(s.l||'ja',s.t)));Q.track?playFrom(Q.i):qLoop()}
 async function qLoop(){const my=++Q.run;
  while(Q.on&&!Q.paused&&Q.i<Q.steps.length){const st=Q.steps[Q.i];if(document.visibilityState==='visible')mark(st);updBar();msMeta(st);
   await say(st.t,st.l||'ja');if(my!==Q.run)return;await gap(st.after||300);if(my!==Q.run)return;Q.i++}
  if(my===Q.run&&Q.on&&!Q.paused)qStop()}
-function qStop(){Q.run++;const was=Q.on;Q.on=false;Q.paused=false;if(was){if(TS)TS.cancel();stopAudio()}clearMark();$('#player').classList.remove('on');wake(false);if(MS&&was){try{MS.playbackState='none';MS.metadata=null}catch(e){}}}
-function qPause(){if(!Q.on)return;if(Q.paused){Q.paused=false;wake(true);qLoop()}else{Q.paused=true;Q.run++;if(TS)TS.cancel();stopAudio();wake(false)}updBar();const st=Q.steps[Q.i];if(st)msMeta(st)}
+function trackOff(){AU.onended=AU.onerror=AU.ontimeupdate=null;dropChunk(TR.cur);dropChunk(TR.next);TR.cur=TR.next=null}
+function qStop(){Q.run++;const was=Q.on;Q.on=false;Q.paused=false;if(was){if(TS)TS.cancel();stopAudio()}if(Q.track){trackOff();Q.track=false}clearMark();$('#player').classList.remove('on');wake(false);if(MS&&was){try{MS.playbackState='none';MS.metadata=null}catch(e){}}}
+function qPause(){if(!Q.on)return;
+ if(Q.track){if(!TR.cur)return;Q.paused=!Q.paused;if(Q.paused){AU.pause();wake(false)}else{const p=AU.play();if(p&&p.catch)p.catch(()=>{});wake(true)}updBar();const st=Q.steps[Q.i];if(st)msMeta(st);return}
+ if(Q.paused){Q.paused=false;wake(true);qLoop()}else{Q.paused=true;Q.run++;if(TS)TS.cancel();stopAudio();wake(false)}updBar();const st=Q.steps[Q.i];if(st)msMeta(st)}
 function qJump(d){if(!Q.on)return;const n=Q.steps[Q.i].n;let i=Q.i;
  if(d>0){while(i<Q.steps.length&&Q.steps[i].n===n)i++;if(i>=Q.steps.length)return qStop()}
  else{const first=Q.steps.findIndex(s=>s.n===n);const target=n>0&&Q.i===first?n-1:n;i=Q.steps.findIndex(s=>s.n===target)}
- Q.i=Math.max(0,i);Q.run++;if(TS)TS.cancel();stopAudio();Q.paused=false;setTimeout(qLoop,80)}
+ i=Math.max(0,i);
+ if(Q.track){const ch=TR.cur;if(ch&&i>=ch.from&&i<ch.to){AU.currentTime=ch.starts[i-ch.from];if(Q.paused){Q.paused=false;wake(true)}const p=AU.play();if(p&&p.catch)p.catch(()=>{});tick(Q.run,true)}else{AU.pause();playFrom(i)}return}
+ Q.i=i;Q.run++;if(TS)TS.cancel();stopAudio();Q.paused=false;setTimeout(qLoop,80)}
 function clearMark(){lastMark.forEach(e=>e&&e.classList.remove('now','speaking'));lastMark=[]}
 /* 읽는 카드를 위쪽 탭(제목·카테고리) 아래, 재생바 위의 보이는 칸 가운데로 */
 function mark(st){clearMark();const c=document.getElementById(st.el);if(!c)return;c.classList.add('now');lastMark.push(c);
@@ -345,7 +379,7 @@ function updBar(){const st=Q.steps[Q.i];if(!st)return;$('#plTi').textContent=Q.t
  $('#plNw').textContent=st.show||st.t;$('#plPause').textContent=Q.paused?'▶':'⏸';$('#plProg').style.width=((Q.i+1)/Q.steps.length*100)+'%'}
 $('#plPause').onclick=qPause;$('#plStop').onclick=qStop;$('#plNext').onclick=()=>qJump(1);$('#plPrev').onclick=()=>qJump(-1);
 /* 한 항목을 재생 단계로 바꾸기 */
-function addItem(steps,n,el,parts){const gap=S.gap*1000;for(let r=0;r<S.rep;r++)parts.filter(Boolean).forEach((p,i,a)=>steps.push({n,el,t:p.t,l:p.l,p:p.p,show:p.show,after:i===a.length-1?(r===S.rep-1?gap:600):350}))}
+function addItem(steps,n,el,parts){const gap=S.gap*1000;for(let r=0;r<S.rep;r++)parts.filter(Boolean).forEach((p,i,a)=>steps.push({n,el,t:p.t,l:p.l,p:p.p,show:p.show,after:i===a.length-1?(r===S.rep-1?gap:600):(p.g||350)}))}
 
 /* ---------- 탭 ---------- */
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{qStop();setTab(b.dataset.tab)});
@@ -499,7 +533,7 @@ function wordList(){const L=wordItems(),c=WC[ST.wcat],title=wq?`“${esc(wq)}”
   <button class="say jp w1 whead" data-say="${esc(say)}" data-p="w"><span class="wt">${esc(w.w)}${w.r?`<span class="rd">${esc(w.r)}</span>`:''}</span></button>
   <div class="mean" data-p="m">${esc(w.m)}${isKata(w.w)?'<span class="badge">가타카나</span>':''}${cat?`<span class="badge" style="background:var(--pan2);color:var(--sub)">${esc(cat)}</span>`:''}</div>
   <div class="ex"><button class="say jp" data-say="${esc(w.ex)}" data-p="e">${furi(w.ex,w.w)}</button><div class="exm" data-p="em">${esc(w.exm)}</div></div></div>`});
- $('#wlist').innerHTML=h;const steps=()=>{const st=[];L.forEach(({w,id},n)=>addItem(st,n,id,[{t:w.r||w.w,p:'w',show:w.w+' — '+w.m},S.ko&&{t:w.m,l:'ko',p:'m',show:w.w+' — '+w.m},S.ex&&{t:w.ex,p:'e',show:w.ex},S.ex&&S.ko&&{t:w.exm,l:'ko',p:'em',show:w.exm},S.ex&&S.ko&&{t:w.ex,p:'e',show:w.ex}]));return st};
+ $('#wlist').innerHTML=h;const steps=()=>{const st=[];L.forEach(({w,id},n)=>addItem(st,n,id,[{t:w.r||w.w,p:'w',g:200,show:w.w+' — '+w.m},S.ko&&{t:w.m,l:'ko',p:'m',g:350,show:w.w+' — '+w.m},S.ex&&{t:w.ex,p:'e',g:300,show:w.ex},S.ex&&S.ko&&{t:w.exm,l:'ko',p:'em',g:300,show:w.exm},S.ex&&S.ko&&{t:w.ex,p:'e',show:w.ex}]));return st};
  const ttl=wq?'검색 결과':c.name;if(L.length)$('#wAll').onclick=()=>qStart(ttl,steps());
  $('#wlist').querySelectorAll('[data-from]').forEach(b=>b.onclick=()=>qStart(ttl,steps(),+b.dataset.from))}
 

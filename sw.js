@@ -1,4 +1,4 @@
-const CACHE='nihongo-talk-v8';
+const CACHE='nihongo-talk-v9';
 const FILES=['./','index.html','tts.js','kana.js','words.js','talk.js','words2.js','furigana.js','fun.js','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
