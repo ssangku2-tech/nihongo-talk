@@ -537,7 +537,7 @@ function wordList(){const L=wordItems(),c=WC[ST.wcat],title=wq?`“${esc(wq)}”
  L.forEach(({w,id,cat},n)=>{const say=w.r||w.w;
   h+=`<div class="card" id="${id}"><button class="from" data-from="${n}" title="여기부터 연속 재생">▶</button>
   <button class="say jp w1 whead" data-say="${esc(say)}" data-p="w"><span class="wt">${esc(w.w)}${w.r?`<span class="rd">${esc(w.r)}</span>`:''}</span></button>
-  <div class="mean" data-p="m">${esc(w.m)}${isKata(w.w)?'<span class="badge">가타카나</span>':''}${cat?`<span class="badge" style="background:var(--pan2);color:var(--sub)">${esc(cat)}</span>`:''}${typeof REL!=='undefined'&&REL[w.w]?`<span class="rel">${esc(REL[w.w]).replace(/([≈↔＋≠])/g,'<b>$1</b>')}</span>`:''}</div>
+  <div class="mean" data-p="m">${esc(w.m)}${cat?`<span class="badge" style="background:var(--pan2);color:var(--sub)">${esc(cat)}</span>`:''}${typeof REL!=='undefined'&&REL[w.w]?`<span class="rel">${esc(REL[w.w]).replace(/([≈↔＋≠])/g,'<b>$1</b>')}</span>`:''}</div>
   <div class="ex"><button class="say jp" data-say="${esc(w.ex)}" data-p="e">${furi(w.ex,w.w)}</button><div class="exf"><div class="exm" data-p="em">${esc(w.exm)}</div>${typeof GRAM!=='undefined'&&GRAM[w.ex]?`<span class="gram">📌 ${esc(GRAM[w.ex])}</span>`:''}</div></div></div>`});
  $('#wlist').innerHTML=h;const steps=()=>{const st=[];L.forEach(({w,id},n)=>addItem(st,n,id,[{t:w.r||w.w,p:'w',g:400,show:w.w+' — '+w.m},S.ko&&{t:w.m,l:'ko',p:'m',g:400,show:w.w+' — '+w.m},S.ko&&{t:w.r||w.w,p:'w',g:500,show:w.w+' — '+w.m},S.ex&&{t:w.ex,p:'e',g:400,show:w.ex},S.ex&&S.ko&&{t:w.exm,l:'ko',p:'em',g:400,show:w.exm},S.ex&&S.ko&&{t:w.ex,p:'e',show:w.ex}]));return st};
  const ttl=wq?'검색 결과':c.name;if(L.length)$('#wAll').onclick=()=>qStart(ttl,steps());
@@ -554,7 +554,8 @@ function renderTalk(){const P=$('#p-talk'),c=TC[ST.tcat];
  P.innerHTML=h;
  P.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{qStop();ST.tcat=+b.dataset.tc;saveST();renderTalk();scrollTo(0,0)});
  const steps=()=>{const st=[];c.items.forEach((t,n)=>{const id=`t-${ST.tcat}-${n}`,me=[{t:t.j,p:'j',show:t.j},S.ko&&{t:t.k,l:'ko',p:'k',show:t.k}],rp=[S.ex&&{t:t.ra,p:'a',show:t.ra},S.ex&&S.ko&&{t:t.rk,l:'ko',p:'ak',show:t.rk}];
-  addItem(st,n,id,c.pre?[...rp,...me]:[...me,...rp])});return st};
+  const jm={t:t.j,p:'j',show:t.j},ja=S.ex&&{t:t.ra,p:'a',show:t.ra};
+  addItem(st,n,id,c.pre?[...rp,...me,ja,jm]:[...me,...rp,jm,ja])});return st};
  $('#tAll').onclick=()=>qStart(c.name,steps());P.querySelectorAll('[data-from]').forEach(b=>b.onclick=()=>qStart(c.name,steps(),+b.dataset.from));
  const on=P.querySelector('.seg .on');on&&on.scrollIntoView({inline:'center',block:'nearest'})}
 
