@@ -332,7 +332,7 @@ const MS='mediaSession'in navigator?navigator.mediaSession:null;
 if(MS){const h=(a,f)=>{try{MS.setActionHandler(a,f)}catch(e){}};
  h('play',()=>{if(Q.on&&Q.paused)qPause()});h('pause',()=>{if(Q.on&&!Q.paused)qPause()});
  h('nexttrack',()=>qJump(1));h('previoustrack',()=>qJump(-1));h('stop',qStop)}
-function msMeta(st){if(!MS)return;try{MS.metadata=new MediaMetadata({title:st.show||st.t,artist:Q.title+' · '+(st.n+1)+'/'+(Q.steps[Q.steps.length-1].n+1),album:'일본어 회화',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});MS.playbackState=Q.paused?'paused':'playing'}catch(e){}}
+function msMeta(st){if(!MS)return;try{MS.metadata=new MediaMetadata({title:st.show||st.t,artist:(st.ttl||Q.title)+' · '+(st.tot?st.k+1:st.n+1)+'/'+(st.tot||Q.steps[Q.steps.length-1].n+1),album:'일본어 회화',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});MS.playbackState=Q.paused?'paused':'playing'}catch(e){}}
 /* 연속 재생은 음성 파일들을 앞뒤 빈소리를 잘라 하나의 긴 소리로 이어 붙여 틀어요.
    → 문장 사이에 파일을 새로 불러오느라 멈추는 일이 없고, 화면이 꺼져도 음악처럼 끝까지 이어짐 */
 const SR=24000,PCM=new Map(),TR={cur:null,next:null};let OAC=null;
@@ -381,12 +381,14 @@ function qJump(d){if(!Q.on)return;const n=Q.steps[Q.i].n;let i=Q.i;
  Q.i=i;Q.run++;if(TS)TS.cancel();stopAudio();Q.paused=false;setTimeout(qLoop,80)}
 function clearMark(){lastMark.forEach(e=>e&&e.classList.remove('now','speaking','held'));lastMark=[]}
 /* 읽는 카드를 위쪽 탭(제목·카테고리) 아래, 재생바 위의 보이는 칸 가운데로 */
-function mark(st){clearMark();const c=document.getElementById(st.el);if(!c)return;c.classList.add('now');lastMark.push(c);
+function mark(st){if(st.tab==='word'&&ST.tab==='word'&&(ST.wcat!==st.cat||wq)){ST.wcat=st.cat;wq='';saveST();renderWord()}
+ else if(st.tab==='talk'&&ST.tab==='talk'&&ST.tcat!==st.cat){ST.tcat=st.cat;saveST();renderTalk()}
+ clearMark();const c=document.getElementById(st.el);if(!c)return;c.classList.add('now');lastMark.push(c);
  if(st.p){const p=c.querySelector('[data-p="'+st.p+'"]');if(p){p.classList.add('speaking');lastMark.push(p)}}
  const pane=document.querySelector('.pane.on .sticky'),topEdge=(pane?pane.getBoundingClientRect().bottom:$('header').getBoundingClientRect().bottom)+8;
  const botEdge=Math.min(innerHeight,$('#player').getBoundingClientRect().top||innerHeight)-8;
  const r=c.getBoundingClientRect();if(r.top<topEdge||r.bottom>botEdge){const mid=(topEdge+botEdge)/2;let dy=r.top+r.height/2-mid;if(r.height>botEdge-topEdge)dy=r.top-topEdge;scrollBy({top:dy,behavior:'smooth'})}}
-function updBar(){const st=Q.steps[Q.i];if(!st)return;$('#plTi').textContent=Q.title+'  ·  '+(st.n+1)+' / '+(Q.steps[Q.steps.length-1].n+1);
+function updBar(){const st=Q.steps[Q.i];if(!st)return;$('#plTi').textContent=(st.ttl||Q.title)+'  ·  '+(st.tot?st.k+1:st.n+1)+' / '+(st.tot||Q.steps[Q.steps.length-1].n+1);
  $('#plNw').textContent=st.show||st.t;$('#plPause').textContent=Q.paused?'▶':'⏸';document.querySelectorAll('.card.now').forEach(e=>e.classList.toggle('held',Q.paused));$('#plProg').style.width=((Q.i+1)/Q.steps.length*100)+'%'}
 $('#plPause').onclick=qPause;$('#plStop').onclick=qStop;$('#plNext').onclick=()=>qJump(1);$('#plPrev').onclick=()=>qJump(-1);
 /* 한 항목을 재생 단계로 바꾸기 */
@@ -532,6 +534,7 @@ function quizAns(b){if(Z.lock)return;Z.lock=true;const t=Z.cur,ok=b.dataset.o===
 /* ---------- 단어 ---------- */
 let wq='';
 function catSeg(cats,cur,attr){return '<div class="seg">'+cats.map((c,i)=>`<button ${attr}="${i}" class="${i===cur?'on':''}">${c.ico} ${esc(c.name)}</button>`).join('')+'</div>'}
+function wordParts(w){return [{t:w.r||w.w,p:'w',g:400,show:w.w+' — '+w.m},S.ko&&{t:w.m,l:'ko',p:'m',g:400,show:w.w+' — '+w.m},S.ko&&{t:w.r||w.w,p:'w',g:500,show:w.w+' — '+w.m},S.ex&&{t:w.ex,p:'e',g:400,show:w.ex},S.ex&&S.ko&&{t:w.exm,l:'ko',p:'em',g:400,show:w.exm},S.ex&&S.ko&&{t:w.ex,p:'e',show:w.ex}]}
 function renderWord(){const P=$('#p-word');P.innerHTML=`<div class="sticky">${catSeg(WC,wq?-1:ST.wcat,'data-wc')}</div><input class="search" id="wsearch" type="search" placeholder="🔍 단어 찾기 (한국어·일본어)" value="${esc(wq)}"><div id="wlist"></div>`;
  P.querySelectorAll('[data-wc]').forEach(b=>b.onclick=()=>{qStop();ST.wcat=+b.dataset.wc;saveST();wq='';renderWord();scrollTo(0,0)});
  const s=$('#wsearch');s.oninput=()=>{wq=s.value.trim();P.querySelectorAll('[data-wc]').forEach((b,i)=>b.classList.toggle('on',!wq&&i===ST.wcat));wordList()};
@@ -546,11 +549,14 @@ function wordList(){const L=wordItems(),c=WC[ST.wcat],title=wq?`“${esc(wq)}”
   <button class="say jp w1 whead" data-say="${esc(say)}" data-p="w"><span class="wt">${esc(w.w)}${w.r?`<span class="rd">${esc(w.r)}</span>`:''}</span></button>
   <div class="mean" data-p="m">${esc(w.m)}${cat?`<span class="badge" style="background:var(--pan2);color:var(--sub)">${esc(cat)}</span>`:''}${typeof REL!=='undefined'&&REL[w.w]?`<span class="rel">${esc(REL[w.w]).replace(/([≈↔＋≠])/g,'<b>$1</b>')}</span>`:''}</div>
   <div class="ex"><button class="say jp" data-say="${esc(w.ex)}" data-p="e">${furi(w.ex,w.w)}</button><div class="exf"><div class="exm" data-p="em">${esc(w.exm)}</div>${typeof GRAM!=='undefined'&&GRAM[w.ex]?`<span class="gram">📌 ${esc(GRAM[w.ex])}</span>`:''}</div></div></div>`});
- $('#wlist').innerHTML=h;const steps=()=>{const st=[];L.forEach(({w,id},n)=>addItem(st,n,id,[{t:w.r||w.w,p:'w',g:400,show:w.w+' — '+w.m},S.ko&&{t:w.m,l:'ko',p:'m',g:400,show:w.w+' — '+w.m},S.ko&&{t:w.r||w.w,p:'w',g:500,show:w.w+' — '+w.m},S.ex&&{t:w.ex,p:'e',g:400,show:w.ex},S.ex&&S.ko&&{t:w.exm,l:'ko',p:'em',g:400,show:w.exm},S.ex&&S.ko&&{t:w.ex,p:'e',show:w.ex}]));return st};
+ $('#wlist').innerHTML=h;const steps=()=>{const st=[];if(wq){L.forEach(({w,id},n)=>addItem(st,n,id,wordParts(w)));return st}let off=0;for(let ci=ST.wcat;ci<WC.length;ci++){const cc=WC[ci];cc.items.forEach((w,i)=>{const a=st.length;addItem(st,off+i,`w-${ci}-${i}`,wordParts(w));for(let j=a;j<st.length;j++)Object.assign(st[j],{tab:'word',cat:ci,k:i,tot:cc.items.length,ttl:cc.name})});off+=cc.items.length}return st};
  const ttl=wq?'검색 결과':c.name;if(L.length)$('#wAll').onclick=()=>qStart(ttl,steps());
  $('#wlist').querySelectorAll('[data-from]').forEach(b=>b.onclick=()=>qStart(ttl,steps(),+b.dataset.from))}
 
 /* ---------- 회화 ---------- */
+function talkParts(t,c){const me=[{t:t.j,p:'j',show:t.j},S.ko&&{t:t.k,l:'ko',p:'k',show:t.k}],rp=[S.ex&&{t:t.ra,p:'a',show:t.ra},S.ex&&S.ko&&{t:t.rk,l:'ko',p:'ak',show:t.rk}];
+  const jm={t:t.j,p:'j',show:t.j},ja=S.ex&&{t:t.ra,p:'a',show:t.ra};
+ return c.pre?[...rp,...me,ja,jm]:[...me,...rp,jm,ja]}
 function renderTalk(){const P=$('#p-talk'),c=TC[ST.tcat];
  let h=`<div class="sticky">${catSeg(TC,ST.tcat,'data-tc').replace('class="seg"','class="seg"')}</div><div class="bar"><h2>${c.ico} ${esc(c.name)}<small>${c.items.length}문장</small></h2><button class="play" id="tAll">▶ 전체 재생</button></div>`;
  if(c.pre)h+='<div class="note">상대가 이렇게 말하면 → 이렇게 맞장구쳐요. 전체 재생은 상대 말 → 내 대답 순서로 읽어요.</div>';
@@ -560,9 +566,7 @@ function renderTalk(){const P=$('#p-talk'),c=TC[ST.tcat];
   h+=`<div class="card" id="${id}"><button class="from" data-from="${i}" title="여기부터 연속 재생">▶</button>`+(c.pre?`<div class="reply" style="margin-bottom:9px;padding-bottom:9px;border-bottom:1px dashed var(--line);padding-right:38px">${rep}</div><div class="lbl">→ 이렇게 대답</div>${mine}`:`${mine}<div class="ex reply">${rep}</div>`)+'</div>'});
  P.innerHTML=h;
  P.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{qStop();ST.tcat=+b.dataset.tc;saveST();renderTalk();scrollTo(0,0)});
- const steps=()=>{const st=[];c.items.forEach((t,n)=>{const id=`t-${ST.tcat}-${n}`,me=[{t:t.j,p:'j',show:t.j},S.ko&&{t:t.k,l:'ko',p:'k',show:t.k}],rp=[S.ex&&{t:t.ra,p:'a',show:t.ra},S.ex&&S.ko&&{t:t.rk,l:'ko',p:'ak',show:t.rk}];
-  const jm={t:t.j,p:'j',show:t.j},ja=S.ex&&{t:t.ra,p:'a',show:t.ra};
-  addItem(st,n,id,c.pre?[...rp,...me,ja,jm]:[...me,...rp,jm,ja])});return st};
+ const steps=()=>{const st=[];let off=0;for(let ci=ST.tcat;ci<TC.length;ci++){const cc=TC[ci];cc.items.forEach((t,i)=>{const a=st.length;addItem(st,off+i,`t-${ci}-${i}`,talkParts(t,cc));for(let j=a;j<st.length;j++)Object.assign(st[j],{tab:'talk',cat:ci,k:i,tot:cc.items.length,ttl:cc.name})});off+=cc.items.length}return st};
  $('#tAll').onclick=()=>qStart(c.name,steps());P.querySelectorAll('[data-from]').forEach(b=>b.onclick=()=>qStart(c.name,steps(),+b.dataset.from));
  const on=P.querySelector('.seg .on');on&&on.scrollIntoView({inline:'center',block:'nearest'})}
 
