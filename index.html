@@ -276,6 +276,7 @@ body.nofuri .rt{display:none}
 <script src="furigana.js"></script>
 <script src="fun.js"></script>
 <script src="talk.js"></script>
+<script src="talk-yt.js"></script>
 <script src="notes.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -290,7 +291,7 @@ function toast(t,ms=2200){const e=$('#toast');e.textContent=t;e.style.display='b
 /* ---------- 데이터 정리 ---------- */
 const K={};for(const m in KANA_ROWS)K[m]=KANA_ROWS[m].map(([lab,cells])=>({lab,cells:cells.map(c=>{if(!c)return null;const[h,k,ro,ko,hw,hk,hm,kw,km]=c.split('|');return{h,k,ro,ko,hw,hk,hm,kw,km}})}));
 const WC=WORD_CATS.map(([name,ico,arr])=>({name,ico,items:arr.map(s=>{const[w,r,m,ex,exm]=s.split('|');return{w,r,m,ex,exm}})}));
-const TC=TALK_CATS.map(a=>{const pre=a[2]==='pre',arr=pre?a[3]:a[2];return{name:a[0],ico:a[1],pre,items:arr.map(s=>{const[j,r,k,ra,rk,tip]=s.split('|');return{j,r,k,ra,rk,tip}})}});
+const TC=TALK_CATS.map(a=>{const pre=a[2]==='pre',arr=pre?a[3]:a[2];return{name:a[0],ico:a[1],pre,note:pre?a[4]:a[3],link:pre?a[5]:a[4],items:arr.map(s=>{const[j,r,k,ra,rk,tip]=s.split('|');return{j,r,k,ra,rk,tip}})}});
 const isKata=s=>/^[゠-ヿー・\s]+$/.test(s);
 /* 예문 한자 위에 작은 읽기 — 자리를 차지하지 않게 위로 띄움. skip: 카드 단어(이미 읽기가 보임) */
 const isKj=c=>/[一-鿿々]/.test(c);
@@ -559,7 +560,7 @@ function talkParts(t,c){const me=[{t:t.j,p:'j',show:t.j},S.ko&&{t:t.k,l:'ko',p:'
  return c.pre?[...rp,...me,ja,jm]:[...me,...rp,jm,ja]}
 function renderTalk(){const P=$('#p-talk'),c=TC[ST.tcat];
  let h=`<div class="sticky">${catSeg(TC,ST.tcat,'data-tc').replace('class="seg"','class="seg"')}</div><div class="bar"><h2>${c.ico} ${esc(c.name)}<small>${c.items.length}문장</small></h2><button class="play" id="tAll">▶ 전체 재생</button></div>`;
- if(c.pre)h+='<div class="note">상대가 이렇게 말하면 → 이렇게 맞장구쳐요. 전체 재생은 상대 말 → 내 대답 순서로 읽어요.</div>';
+ if(c.note||c.pre)h+=`<div class="note">${esc(c.note||'상대가 이렇게 말하면 → 이렇게 맞장구쳐요. 전체 재생은 상대 말 → 내 대답 순서로 읽어요.')}${c.link?` <a href="${esc(c.link)}" target="_blank" rel="noopener">▶ 원본 영상 보기</a>`:''}</div>`;
  c.items.forEach((t,i)=>{const id=`t-${ST.tcat}-${i}`;
   const mine=`<div class="ko1" data-p="k">${esc(t.k)}</div><button class="say jp t1" data-say="${esc(t.j)}" data-p="j">${esc(t.j)}</button><div class="read jp">${esc(t.r)}</div>${t.tip?`<div class="tip">💡 ${esc(t.tip)}</div>`:''}`;
   const rep=`<div class="lbl">${c.pre?'상대가 이렇게 말하면':'상대방 대답'}</div><button class="say jp" data-say="${esc(t.ra)}" data-p="a">${esc(t.ra)}</button><div class="exm" data-p="ak">${esc(t.rk)}</div>`;
