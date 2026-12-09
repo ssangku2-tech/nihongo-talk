@@ -1,5 +1,5 @@
-const CACHE='nihongo-talk-v16';
-const FILES=['./','index.html','tts.js','kana.js','words.js','talk.js','talk-yt.js','words2.js','furigana.js','fun.js','notes.js','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const CACHE='nihongo-talk-v17';
+const FILES=['./','index.html','tts.js','kana.js','words.js','talk.js','talk-yt.js','talk-yt2.js','words2.js','furigana.js','fun.js','notes.js','manifest.json','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;
